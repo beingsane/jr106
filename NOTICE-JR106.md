@@ -27,6 +27,8 @@ GPL-3.0-only, as Felucca is.
 - `firmware/src/juno_patches.h` — the 256 factory patches, generated from the KR-106's presets
 - `firmware/src/jr106.c` — the panel map and the screens
 - `tools/gen_jr_logo.py` — the logo
+- `tools/gen_jr_panel.py` — the panel guide (`docs/panel.svg`, `docs/panel.png`)
+- `docs/screens.png` — the screens, rendered from the firmware's own drawing code
 - `assets/fonts/` — Rajdhani Bold and Unbounded, with their OFL texts
 
 ## Felucca files changed by Jr-106, November 2026

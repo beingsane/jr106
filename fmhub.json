@@ -9,6 +9,6 @@
   "license": "GPL-3.0-only",
   "built_on": ["Felucca (Leo Kuroshita, Hügelton Instruments)", "Felucca SMK-37 port (genkigenki)", "Ultramaster KR-106 (Karl LaRocca, David Mansfield)"],
   "sounds": "Factory patches: the Juno-106 (SysEx) and Juno-60 (tape) patch data as shipped in Ultramaster KR-106 (GPL-3.0). No samples.",
-  "image": "docs/card.png",
+  "image": "docs/panel.png",
   "verification": "PASTE-THE-HUB-CODE-HERE"
 }
