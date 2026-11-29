@@ -1,5 +1,23 @@
 # Credits
 
+## Jr-106
+
+Jr-106 is by Fabio Lopes Music ([FLM Firmware Lab](https://github.com/fabiolopesmusic)): a Juno-106 for the M-VAVE SMK-37 Pro, built on Felucca. Besides everything Felucca
+credits below, it uses and thanks:
+
+- **Felucca's SMK-37 port**: M. Geisler ([genkigenki](https://github.com/genkigenki/Felucca), makkuro), GPL-3.0-only:
+  the SMK-37 Pro hardware layer and build target
+- **[Ultramaster KR-106](https://github.com/kayrockscreenprinting/ultramaster_kr106)** by Karl LaRocca and David Mansfield
+  (GPL-3.0): the Juno-106 voice's measured constants and curves, the chorus constants and the factory patches
+  (Juno-106 SysEx, Juno-60 tape). The KR-106 thanks Gordon Pearce for the ROM disassembly.
+- Fonts: [Rajdhani](https://github.com/google/fonts/tree/main/ofl/rajdhani) by Indian Type Foundry and
+  [Unbounded](https://github.com/google/fonts/tree/main/ofl/unbounded) by The Unbounded Project Authors,
+  [SIL OFL 1.1](LICENSES/) (`OFL-Rajdhani.txt`, `OFL-Unbounded.txt`)
+
+Roland, Juno, Juno-60 and Juno-106 are trademarks of Roland Corporation; Jr-106 is not affiliated with Roland.
+
+## Felucca
+
 Felucca is Leo Kuroshita's ([@kurogedelic](https://github.com/kurogedelic), [Hügelton Instruments](https://hugelton.com)). It uses and
 thanks the work below; each keeps its own licence (see [LICENSE](LICENSE), [LICENSING.md](LICENSING.md) and [LICENSES/](LICENSES/)).
 

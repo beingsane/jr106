@@ -1337,7 +1337,11 @@ static void draw_columns(void)
 #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
 #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
 #define SPL_PITCH 20                                /* line to line */
+#if FELUCCA_JUNO
+static const char *const SPLASH_LINES[] = {"Jr-106", JR106_VERSION, "Juno-106 emulation", "Felucca + KR-106"};
+#else
 static const char *const SPLASH_LINES[] = {"Felucca", FELUCCA_VERSION, "H\xFCgelton Instruments", "with community"};
+#endif
 /* a band of two lines, h tall, at y on the screen: the first line's top at ly; the two lines' capitals declared
  * against al0..al1 (mode: AL_V the band centred there, AL_B the last baseline on al1) */
 static void splash_band(uint32_t y, uint32_t h, int32_t ly, const char *const *l, uint32_t mode, int32_t al0,
@@ -1551,6 +1555,10 @@ static void style_apply(void)
     }
 }
 
+#if (BOARD_SMK37 || defined(JR_HOST)) && FELUCCA_JUNO
+static int jr_track(void);                              /* (jr106.c) */
+static void jr_draw(void);
+#endif
 static void ui_draw_page(uint32_t counting);
 static void ui_draw(void)
 {
@@ -1617,6 +1625,12 @@ static void ui_draw_page(uint32_t counting)
         ui.page = (uint8_t)page_first(FAM_EDIT);
         page_entered();
     }
+#if (BOARD_SMK37 || defined(JR_HOST)) && FELUCCA_JUNO
+    if (ui.home && jr_track()) {                        /* Jr-106: the Juno screen on HOME (jr106.c) */
+        jr_draw();
+        return;
+    }
+#endif
     cursor_fix();
     if (ui.force)
         draw_frame();

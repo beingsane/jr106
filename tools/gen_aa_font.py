@@ -41,7 +41,7 @@ CODE = {0x2026: 0x85}                  # characters outside Latin-1 -> their one
 PHASES, PHASES_L = 4, 2                # horizontal phases per glyph (aa_raster.raster_font): S M, L
 # faces stored Huffman-coded (--huff): M and L. S, the most drawn and the least compressible (-15 %), stays
 # 2 px per byte, so the labels draw at full speed
-HUFF = [("M", "L")]
+HUFF = [("M", "L", "J", "K")]   # (J, K: Jr-106 only, FELUCCA_JUNO=1: the patch name and the bank)
 # L draws only "FELUCCA", the UPDATE MODE countdown digit, the calibration's control names (panel.c
 # B_NAME / E_NAME) and MENU > LARGE's card values and page titles (ui_draw.c draw_column_tall, ui_graph.c
 # graph_title: # . / J W too; a value with another character is set in M): a sparse face of those glyphs, the
@@ -50,12 +50,26 @@ HUFF = [("M", "L")]
 L_CHARS = " #+-./0123456789ABCDEFGHIJKLMNOPQRSTUVWXY"
 
 
+def jr106_faces(fallback):
+    """Jr-106 (FELUCCA_JUNO=1): J, the patch name (Rajdhani Bold, all of ASCII), and K, the bank (Rajdhani Bold,
+    digits and capitals). Rajdhani (SIL OFL 1.1) lives in assets/fonts/ (build-juno.sh fetches it); without it the
+    UI font stands in, so a build never fails for want of a font"""
+    if os.environ.get("FELUCCA_JUNO") != "1":
+        return []
+    r = FONTS.parent / "assets" / "fonts" / "Rajdhani-Bold.ttf"
+    f = str(r) if r.exists() else fallback + "@600"
+    if not r.exists():
+        print("gen_aa_font: Rajdhani-Bold.ttf not in assets/fonts: the UI font stands in for J and K")
+    return [("J", f, 24, (32, 126), [], 0.0, PHASES_L),
+            ("K", f, 32, (32, 32), [ord(c) for c in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-"], 0.0, PHASES_L)]
+
+
 def preset(name):
     if name == "inter-tight":
         v = str(FONTS.parent / "assets" / "fonts" / "InterTight[wght].ttf")   # SIL OFL 1.1, Google Fonts
         return [("S", v + "@400", 12, (32, 126), EXTRAS, 0.0, PHASES),
                 ("M", v + "@500", 15, (32, 126), EXTRAS, 0.0, PHASES),
-                ("L", v + "@600", 28, (32, 32), [ord(c) for c in L_CHARS[1:]], 0.0, PHASES_L)]
+                ("L", v + "@600", 28, (32, 32), [ord(c) for c in L_CHARS[1:]], 0.0, PHASES_L)] + jr106_faces(v)
     if name == "standin":
         if os.path.exists(LOCAL_INTER):
             reg, med, semi = LOCAL_INTER + "#0", LOCAL_INTER + "#10", LOCAL_INTER + "#12"

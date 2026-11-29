@@ -1,4 +1,21 @@
-# Felucca licensing
+# Licensing
+
+## Jr-106
+
+Jr-106 (Copyright (C) 2026 Fabio Lopes Music, FLM Firmware Lab) is licensed under **GPL-3.0-only**, like Felucca, which it is built on.
+Its own files (`firmware/src/eng_juno.c`, `juno_chorus.c`, `juno_tables.h`, `juno_patches.h`, `jr106.c`,
+`tools/gen_jr_logo.py`) are GPL-3.0-only; they derive from the Ultramaster KR-106 (GPL-3.0, Karl LaRocca and
+David Mansfield). The SMK-37 port (M. Geisler, genkigenki) is GPL-3.0-only.
+
+| Component | Licence | Text |
+| --- | --- | --- |
+| Jr-106's files | GPL-3.0-only | [LICENSE](LICENSE) |
+| Rajdhani Bold (screen text) | SIL OFL 1.1 | [LICENSES/OFL-Rajdhani.txt](LICENSES/OFL-Rajdhani.txt) |
+| Unbounded (logo) | SIL OFL 1.1 | [LICENSES/OFL-Unbounded.txt](LICENSES/OFL-Unbounded.txt) |
+
+Every Felucca component below keeps its own licence. What Jr-106 changed in Felucca: [NOTICE-JR106.md](NOTICE-JR106.md).
+
+## Felucca
 
 Felucca is free software, licensed under the GNU General Public License, version 3 only
 (`GPL-3.0-only`, full text in `LICENSE`). That covers the code and its own assets. A few

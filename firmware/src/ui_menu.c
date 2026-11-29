@@ -36,6 +36,27 @@ static void draw_about_qr(int32_t x, int32_t y)
 enum { MC_TEXT, MC_TITLE, MC_URL };
 typedef struct { const char *text; uint8_t kind; } menu_credit_t;
 static const menu_credit_t MENU_CREDITS[] = {
+#if FELUCCA_JUNO
+    {"Jr-106", MC_TITLE},                     /* Jr-106: what it adds, and where it comes from */
+    {"A Juno-106 on the SMK-37 Pro, built on Felucca (Hugelton Instruments, GPL-3.0).", MC_TEXT},
+    {"Voice model and factory patches: Ultramaster KR-106, GPL-3.0 (Juno-106 SysEx, Juno-60 tape).", MC_TEXT},
+    {"(C) 2026 Fabio Lopes Music, FLM Firmware Lab. GPL-3.0-only.", MC_TEXT},
+    {"", MC_TEXT},
+    {"SMK-37 PORT", MC_TITLE},
+    {"M. Geisler (genkigenki, makkuro) / GPL-3.0-only", MC_TEXT},
+    {"https://github.com/genkigenki/Felucca", MC_URL},
+    {"", MC_TEXT},
+    {"ULTRAMASTER KR-106", MC_TITLE},
+    {"Karl LaRocca, David Mansfield / GPL-3.0", MC_TEXT},
+    {"https://github.com/kayrockscreenprinting/ultramaster_kr106", MC_URL},
+    {"", MC_TEXT},
+    {"RAJDHANI + UNBOUNDED", MC_TITLE},
+    {"Indian Type Foundry; The Unbounded Project Authors", MC_TEXT},
+    {"SIL Open Font License 1.1", MC_TEXT},
+    {"", MC_TEXT},
+    {"Juno and Roland are trademarks of Roland Corporation; no affiliation.", MC_TEXT},
+    {"", MC_TEXT},
+#endif
     {"H\xFCgelton Instruments", MC_TITLE},  /* Felucca's own: above; these are ours too */
     {"Leo Kuroshita", MC_TEXT},
     {"CrispyZebra (PHASE waveforms), the DRUM voices, the Sample Pack: GPL-3.0", MC_TEXT},
@@ -111,6 +132,15 @@ static int32_t menu_document(int32_t y, int draw)
 {
     uint32_t i;
     if (draw) {
+#if FELUCCA_JUNO
+        cv_text(6, y + 6, &AF_J, "Jr-106", T_THEME);  /* Jr-106: the name; Felucca and the KR-106 in the credits (GPL-3.0) */
+        cv_text(6, y + 38, &AF_S, "Juno-106 emulation", T_TEXT);
+        cv_text(6, y + 58, &AF_M, JR106_VERSION, T_THEME);
+        cv_text_r(232, y + 61, &AF_S, __DATE__, T_MID, T_BG);
+        cv_text(6, y + 82, &AF_S, "Felucca " FELUCCA_VERSION ": (C) 2026", T_TEXT);
+        cv_text(6, y + 100, &AF_S, "Leo Kuroshita, H\xFCgelton Instr.", T_TEXT);
+        cv_text(6, y + 118, &AF_S, "+ KR-106. GPL-3.0-only", T_TEXT);
+#else
         cv_text(6, y + 2, &AF_L, "FELUCCA", T_THEME);
         cv_text(6, y + 38, &AF_S, "Multi-engine synthesizer", T_TEXT);
         cv_text(6, y + 58, &AF_M, FELUCCA_VERSION, T_THEME);
@@ -118,6 +148,7 @@ static int32_t menu_document(int32_t y, int draw)
         cv_text(6, y + 82, &AF_S, "(C) 2026 Leo Kuroshita", T_TEXT);
         cv_text(6, y + 100, &AF_S, "H\xFCgelton Instruments", T_TEXT);
         cv_text(6, y + 118, &AF_S, "GPL-3.0-only", T_TEXT);
+#endif
         cv_text(6, y + 138, &AF_S, "hugelton.github.io", T_MID);
         cv_text(6, y + 156, &AF_S, "/Felucca", T_MID);
         cv_text(6, y + 180, &AF_S, "hugelton.com", T_MID);
@@ -138,6 +169,9 @@ static int32_t menu_document(int32_t y, int draw)
     y = menu_text("Fonts and icons: their licences travel with the source and the release files.", y, T_TEXT, draw);
     y = menu_text("NO WARRANTY", y, T_TEXT, draw);
     y = menu_text("Full notices in source:", y + 8, T_TEXT, draw);
+#if FELUCCA_JUNO
+    y = menu_text("github.com/fabiolopesmusic/Jr-106", y, T_MID, draw);   /* Jr-106: its own source; Felucca's below */
+#endif
     y = menu_text("github.com/hugelton/Felucca", y, T_MID, draw);
     return y + 4;
 }

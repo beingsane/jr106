@@ -96,6 +96,9 @@ enum { SMK_ADC_PADA = 1, SMK_ADC_PADB = 8, SMK_ADC_MUXC = 2 };
  * grid, the drum sounds and every layer's tiles land on them, low notes at the bottom: the bottom row
  * (hardware pads 8..15, mux B; padtest on a unit, 2026-10-10) white keys 0..7, the top row (pads 0..7, mux A) 8..15 */
 static const uint8_t SMK_WHITE_NOTE[SMK_NPAD] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
+static volatile uint8_t smk_pad_jr;     /* Jr-106 (ui_input.c jr106.c): the pads are switches, a hit goes to smk_pad_hits */
+static volatile uint16_t smk_pad_hits;  /* .. bit p: pad p was hit (the UI reads and clears it) */
+static volatile uint8_t smk_k1_jr;      /* Jr-106: K1 is a Jr-106 knob, not the virtual MASTER */
 static volatile uint8_t smk_pad_grid;   /* set by the UI: pads as a step grid, white key w on pad w (1-8 top row) */
 #define SMK_PAD_OF_WHITE(w) (smk_pad_grid ? (w) : (w) < 8u ? (w) + 8u : (w) - 8u)   /* white key 0..15 -> hardware pad */
 /* the piano layout (the UI sets smk_pad_piano, e.g. for SCALE): top row C4 D4 E4 F4 G4 A4 B4 C5, bottom row the
@@ -439,6 +442,10 @@ static void smk__padq(uint32_t pad, uint32_t vel)     /* a pad hit (vel) or rele
 {
     int32_t n0 = smk_pad_piano ? SMK_PIANO_NOTE[pad] : (int32_t)SMK_WHITE_NOTE[SMK_WHITE_OF_PAD(pad)];
     uint32_t n, bit;
+    if (vel && smk_pad_jr) {                          /* Jr-106: a switch, not a note (the release as ever) */
+        smk_pad_hits |= (uint16_t)(1u << pad);
+        return;
+    }
     if (vel) {
         if (n0 < 0)
             return;                                   /* (a gap of the piano layout) */
@@ -662,7 +669,8 @@ static int32_t fm1_adc_read(uint32_t ch)
     if (ch == FM1_ADC_BATT)
         return fm1_in.batt ? (int32_t)fm1_in.batt : -1;
     if (ch == FM1_ADC_MASTER) {
-        smk_master += fm1_enc_take(SMK_ENC_MASTER) * 24;
+        if (!smk_k1_jr)                               /* (Jr-106: K1 is its own; the volume is K1 of the FX page) */
+            smk_master += fm1_enc_take(SMK_ENC_MASTER) * 24;
         smk_master = smk_master < 0 ? 0 : smk_master > 1023 ? 1023 : smk_master;
         return smk_master;
     }

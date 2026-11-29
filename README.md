@@ -1,67 +1,66 @@
-# Felucca
+# Jr-106
 
-[![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
+**A Roland Juno-106 for the M-VAVE SMK-37 Pro**, by **FLM Firmware Lab** (Fabio Lopes Music) — free, open-source custom firmware (GPL-3.0-only).
 
-![Felucca 1.0](docs/felucca-1.0.png)
+Jr-106 turns the SMK-37 Pro into a dedicated Juno-style instrument: one polyphonic voice modelled on the
+Juno-106 (DCO with saw, pulse/PWM, sub-oscillator and noise; 4-pole VCF; 4-position HPF; ENV/GATE VCA; LFO)
+and the famous chorus I / II / I+II, with the knobs, faders and pads laid out like the Juno's panel.
 
-Multi-engine synthesizer firmware for the M-VAVE FM-1, **version 1.6.1**. Connect the FM-1 to a computer by USB, open the
-[web installer](https://hugelton.github.io/Felucca/) in Chrome or Edge and press Install; no extra hardware is needed.
-Installing is at your own risk: M-VAVE's updater or the installer's **Return to official V15** takes you back.
-Want to look around first? [Try it in your browser](https://hugelton.github.io/Felucca/webapp/try/), no FM-1 needed.
+> **Status:** beta (v0.5). Tested on an SMK-37 Pro. The Elite and MKE-P37 builds are untested.
+> Installing custom firmware is **at your own risk**. Keep a backup of your flash, and keep M-VAVE's stock
+> package (V016) at hand to go back.
 
-- Install: [web installer](https://hugelton.github.io/Felucca/), or `tools/fm1_install.py` from a terminal
-- Edit: [web editor](https://hugelton.github.io/Felucca/webapp/editor/) (developed in [Felucca-WebApp](https://github.com/hugelton/Felucca-WebApp))
-- Read: the manual is in the [wiki](https://github.com/hugelton/Felucca/wiki/Home): [Installation](https://github.com/hugelton/Felucca/wiki/Installation) ·
-  [Controls](https://github.com/hugelton/Felucca/wiki/Controls) · [Menu](https://github.com/hugelton/Felucca/wiki/Menu) ·
-  [Engines](https://github.com/hugelton/Felucca/wiki/Engines) · [Release notes](https://github.com/hugelton/Felucca/wiki/Release-Notes) ·
-  [Troubleshooting](https://github.com/hugelton/Felucca/wiki/Troubleshooting)
-- Build: [BUILDING.md](BUILDING.md); clone with the engines' submodule: `git clone --recurse-submodules https://github.com/hugelton/Felucca.git`
-- SMK-37 (beta): [SMK37.md](SMK37.md)
+## Features
 
-<a href="https://hugelton.itch.io/felucca"><img src="https://static.itch.io/images/badge-color.svg" alt="Available on itch.io" width="74"></a>
+- **256 factory patches**: groups **A/B**, the Juno-106's 128 factory patches; groups **C/D**, the Juno-60's
+  (from the factory tape) — all with their full names
+- **U group**: your own edited sounds (WRITE with the BT button)
+- **Knob pages** (pad 1): VCF (orange), DCO (red), FX (blue: volume, reverb, delay, drive)
+- **Faders**: ADSR. **Pads**: RANGE, GROUP, PULSE, SAW, chorus OFF / I / II / I+II, LFO TRIG, HOLD, ARP
+- Arpeggiator, sequencer, reverb, delay and distortion (from Felucca)
 
-## What it is
+## Install
 
-Thirteen engines with factory presets, four tracks (8 voices shared), a 64-step sequencer (chords, ties, chance, conditions,
-ratchets, nudge, locks, automation, live and step recording), SEQ TOOLS, songs, effects, a MOD matrix, MIDI (USB and TRS,
-per-track channels, MIDI LEARN) and USB audio. More: [Features](https://github.com/hugelton/Felucca/wiki/Features).
+1. Update the SMK-37 Pro to M-VAVE's stock firmware **V016** first.
+2. Download `jr106-smk37-pro-vX.Y.fwsc` from [Releases](../../releases).
+3. Install it with the installer described in [SMK37.md](SMK37.md) (Chrome or Edge, USB).
+4. To go back: install M-VAVE's stock V016 package for your model.
 
-## New in 1.6.1
+## Build from source
 
-- **MENU > LARGE keeps one size per knob** (#251): a value no longer jumps between sizes as you turn the knob
-- **Updates check the package's size on the FM-1**: a package made for another device is refused before anything is erased
-- **Second core (beta), off by default:** MENU > SYSTEM > 2ND CORE > ON (BETA), then restart: the FM-1's second core
-  renders some of the parts, same sound, more headroom (#247)
-- **Felucca-Engines:** ANALOG, LOFI, TRIO, WHEEL and NOISE now live in [their own repository](https://github.com/hugelton/Felucca-Engines)
-  under the MIT licence (a git submodule here); Felucca itself stays GPL-3.0-only
+Jr-106 builds like Felucca for the SMK-37 (see [BUILDING.md](BUILDING.md) and [SMK37.md](SMK37.md)):
 
-## New in 1.6
+```sh
+git clone --recurse-submodules https://github.com/fabiolopesmusic/Jr-106.git
+cd Jr-106
+FELUCCA_SLICE=0 FELUCCA_JUNO=1 BOARD=smk37 ./build.sh
+```
 
-- **Your own UI colours:** COLOR has an eleventh value, CUSTOM, set in the web editor with a live preview on the FM-1
-- **The SEQ piano roll follows the play position** when the pattern is longer than one screen
-- **Conditional steps** (1:2 … 4:4, FILL), **EUCLID, DOUBLE and HALF**, **a MIDI channel per track**, PHASE FOLD, three more drum kits and humanize in the MOD matrix (1.5.5 and 1.5.6 were never released: 1.6 carries them)
-- ⚠ A project with conditional steps does not open on 1.5 or 1.5.1; projects saved by 1.4 or later do not open on 1.1.5.x
+The Jr-106 sources are `firmware/src/eng_juno.c` (the voice), `firmware/src/juno_chorus.c` (the chorus),
+`firmware/src/juno_tables.h`, `firmware/src/juno_patches.h` (the patches) and `firmware/src/jr106.c`
+(the panel and the screen). Everything else is Felucca, with the changes listed in [NOTICE-JR106.md](NOTICE-JR106.md).
 
-All changes and what to know before going back: [Release notes](https://github.com/hugelton/Felucca/wiki/Release-Notes) · [Upgrading from 1.1.5](https://github.com/hugelton/Felucca/wiki/Upgrading-from-1.1.5).
+## Credits
 
-## Support and contributing
+Jr-106 stands on the work of others — thank you:
 
-Please report what you find in [Issues](https://github.com/hugelton/Felucca/issues) (reproducible bugs, one per issue). Ideas and
-requests go to [Discussions](https://github.com/hugelton/Felucca/discussions). Pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
-Felucca is GPLv3 and you are free to fork it; before starting yet another fork, please consider whether a PR would do.
+- **[Felucca](https://github.com/hugelton/Felucca)** by Leo Kuroshita ([Hügelton Instruments](https://hugelton.com)) —
+  the firmware Jr-106 is built on (GPL-3.0-only)
+- **Felucca's SMK-37 port** by M. Geisler ([genkigenki](https://github.com/genkigenki/Felucca)) —
+  the SMK-37 hardware layer (GPL-3.0-only)
+- **[Ultramaster KR-106](https://github.com/kayrockscreenprinting/ultramaster_kr106)** by Karl LaRocca and
+  David Mansfield — the voice model's constants, the chorus and the factory patch data (GPL-3.0)
 
-## AI disclaimer
+The full list, including every library, font and sample set Felucca uses, is in [CREDITS.md](CREDITS.md).
+Licences: [LICENSING.md](LICENSING.md), [LICENSE](LICENSE) and [LICENSES/](LICENSES/).
 
-Felucca is developed with the assistance of AI coding agents (code, tests, documentation, translation, maintenance). The
-design, features, sound design and direction are the maintainer's or the community's, and no generative AI is used for music,
-icons or artwork. See [On AI-Assisted Development and Responsibility](https://github.com/hugelton/Felucca/discussions/166).
+## Licence
 
-## Credits and licence
+Jr-106 is free software: GPL-3.0-only. You can use, study, change and share it under the terms of the
+[GNU General Public License, version 3](LICENSE). It comes with **no warranty**.
 
-Free software: [GPL-3.0-only](LICENSE), the Hügelton Sample Pack included; the bundled fonts and ported DSP keep their own licences,
-and five engines ([Felucca-Engines](https://github.com/hugelton/Felucca-Engines), `firmware/engines/`) are MIT
-([LICENSES/](LICENSES/), [LICENSING.md](LICENSING.md)). Thanks to everyone whose work and contributions are in it: [CREDITS.md](CREDITS.md).
+## Trademarks
 
-M-VAVE and FM-1 are trademarks of their respective owners. Felucca is not affiliated with or endorsed by them.
-
-Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+Roland, Juno, Juno-60 and Juno-106 are trademarks of Roland Corporation. M-VAVE and SMK-37 are trademarks of
+their owner. Jr-106 is an independent project, not affiliated with, endorsed by or supported by Roland, M-VAVE,
+Hügelton Instruments or the KR-106's authors.

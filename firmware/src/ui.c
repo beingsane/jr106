@@ -1377,6 +1377,10 @@ static void apply_preset_to(track_t *t, uint32_t pi)
             t->p[P_DIST + i] = (int16_t)(pr->fx[i] ? pr->fx[i] - 1 : FX_DEF[i]);
     }
     fm6_track_loaded(t);                              /* FM6: the preset's patch (its SLOT) */
+#if FELUCCA_JUNO
+    if (e == &ENG_JUNO)                               /* Jr-106: the rest of the patch (LFO, DCO LFO, VCA, RANGE ..) */
+        juno_patch_x(t, pi);
+#endif
     load_end(t);
 }
 
@@ -1741,6 +1745,9 @@ static const param_desc_t *home_param(uint32_t k, int16_t **vp)
 /* select track i (KNOB 1 on TRACKS, the editor): its sound, pages and pattern from now on */
 static void track_select(uint32_t i)
 {
+#if FELUCCA_JUNO
+    i = 0;                                       /* Jr-106: one instrument, track 1 */
+#endif
     if (i >= NTRK || i == song.sel)
         return;
     song.sel = (uint8_t)i;

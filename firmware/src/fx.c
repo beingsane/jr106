@@ -867,9 +867,18 @@ static uint16_t part_cost[NTRK];                        /* the last block's, per
 static const uint16_t ENG_VCOST[NENGINES] = {163, FELUCCA_FM4 ? 181 : 0, 162, 67, 70, 174, 144, 143, 189, 309, 113, 134,
                                              181,
 #if FELUCCA_SLICE
-                                             129
+                                             129,
+#endif
+#if FELUCCA_JUNO
+                                             550,   /* JUNO: an estimate (3.4x ANALOG on the host) */
 #endif
 };
+#endif
+
+#if FELUCCA_JUNO
+#include "juno_chorus.c"         /* Jr-106: the Juno-106 chorus (stereo) */
+static juno_chorus_t jch[NTRK] __attribute__((section(".pool")));
+static inline uint32_t juno_cho_mode(int32_t c) { return c <= 0 ? 0u : c <= 3 ? (uint32_t)c : 2u; }   /* (a send from another engine: II) */
 #endif
 
 /* one synth part into the dry mix and the sends of sm (mx[0]; mx[1] on the second core); a part with no voice sounding costs
@@ -883,6 +892,10 @@ static void mix_part(track_t *t, uint32_t n SM_DECL)
 #endif
     mod_begin(t);                                       /* the matrix's per-block values into t->p (mod.c) */
     T_SPREAD(t) = t->p[P_SPRD] > 0 && (trk_vmode(t) == V_POLY || trk_vmode(t) == V_UNISON);   /* (SPREAD, mix_spread) */
+#if FELUCCA_JUNO
+    if (t->engine == ENGI_JUNO && juno_cho_mode(t->p[P_CHOR]))
+        T_SPREAD(t) = 0;                                /* Jr-106: the chorus is the stereo already */
+#endif
 #if FELUCCA_CPU2
     nr = track_render(t, b, n);
     part_cost[(uint32_t)(t - trk) % NTRK] = (uint16_t)(nr * ENG_VCOST[t->engine % NENGINES] + (nr || t->tail ? 60u : 0u));
@@ -910,6 +923,31 @@ static void mix_part(track_t *t, uint32_t n SM_DECL)
         if ((pf.mute >> (t - trk)) & 1u)
             perf_mute((uint32_t)(t - trk), b, n);       /* perform.c: a black key in the FX layer */
     }
+#if FELUCCA_JUNO
+    if (!T_SPREAD(t) && t->engine == ENGI_JUNO && juno_cho_mode(t->p[P_CHOR])) {   /* Jr-106: the 106's chorus, stereo */
+        juno_chorus_t *js = &jch[(uint32_t)(t - trk) % NTRK];
+        int32_t lvl = LEVEL_Q12[t->p[P_LEVEL] & 127], pan = t->p[P_PAN];
+        int32_t gl = 4096 - (pan > 0 ? pan * 64 : 0), gr = 4096 + (pan < 0 ? pan * 64 : 0);
+        int32_t d = t->p[P_DLY] * 258, r = t->p[P_REV] * 258, pk = t->peak;
+        int32_t xmax = 0x7FFFFFFF / ((d > r ? d : r) | 1);
+        juno_chorus(js, juno_cho_mode(t->p[P_CHOR]), b, js->l, js->r, n);
+        for (i = 0; i < n; i++) {
+            int32_t xl = ((js->l[i] >> 2) * lvl) >> 10, xr = ((js->r[i] >> 2) * lvl) >> 10;
+            int32_t xs = clamp((xl + xr) >> 1, -xmax, xmax), a = xl < 0 ? -xl : xl, ar = xr < 0 ? -xr : xr;
+            if (ar > a)
+                a = ar;
+            if (a > pk)
+                pk = a;
+            if (d)
+                SM(d)[i] += mulq15(xs, d);
+            if (r)
+                SM(v)[i] += mulq15(xs, r);
+            SM(l)[i] += (xl * gl) >> 12;
+            SM(r)[i] += (xr * gr) >> 12;
+        }
+        t->peak = pk;
+    } else
+#endif
     if (!T_SPREAD(t)) {                                /* (the mix's values read after the calls: none is held over
                                                          * them, no spill in the loop: the ISR's cost as before 1.5) */
         int32_t lvl = LEVEL_Q12[t->p[P_LEVEL] & 127], pan = t->p[P_PAN];

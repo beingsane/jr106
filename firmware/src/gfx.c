@@ -146,10 +146,19 @@ static void palette_custom_load(const uint8_t *b)
     ux_cust.accent = (uint16_t)(b[8] | b[9] << 8);
 }
 
+#if FELUCCA_JUNO
+/* Jr-106: one palette, the panel's: black, the Juno's orange for values and curves, its red for the one active thing */
+static const ui_pal_t JR_PAL = {"JR-106", 0x0020, 0x18e4, 0xef5b, 0xf548, 0xc885};
+#endif
 static void palette_set(uint32_t i)
 {
+#if FELUCCA_JUNO
+    int cust = 1;                                /* (Jr-106: whatever MENU > PALETTE says) */
+    const ui_pal_t *p = &JR_PAL;
+#else
     int cust = i == NPALETTES;
     const ui_pal_t *p = cust ? &ux_cust : &UI_PALETTES[i % NPALETTES];
+#endif
     i %= NPALETTES;
     ux.mono = !cust && i == UI_GREY_INDEX;
     ux.bg = p->bg; ux.surf = ux.style ? p->bg : p->surf; ux.text = p->text; ux.theme = p->theme; ux.accent = p->accent;

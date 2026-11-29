@@ -427,6 +427,9 @@ static int smk_btn_free(uint32_t id)
  * in the theme's colour: lit full, breathing dark .. full and back (~1.1 s, as fm1_input.h), the mid level (nm: the
  * grid's beats, the scale's root) a quarter, the glow of a key that does something (og: the DRUM grid's lanes, sg:
  * SCALE LEDS) a sixteenth; the other keys' idle glow is off: off is off on the pads */
+#if BOARD_SMK37 && FELUCCA_JUNO
+static void jr_pad_leds(void);                          /* (jr106.c) */
+#endif
 static void smk_leds(const uint8_t *nl, const uint8_t *nb, const uint8_t *nm, const uint8_t *og, const uint8_t *sg)
 {
     uint32_t c, th = T_THEME, br = (fm1_ms >> 2) & 0xFFu;
@@ -444,6 +447,10 @@ static void smk_leds(const uint8_t *nl, const uint8_t *nb, const uint8_t *nm, co
         uint32_t lv = nl[id] ? 256u : nb[id] ? br + 2u : nm[id] ? 64u : og[id] | sg[id] ? 16u : 0u;
         padled_set(SMK_PAD_OF_WHITE(c), (uint8_t)(r * lv >> 8), (uint8_t)(g * lv >> 8), (uint8_t)(b * lv >> 8));
     }
+#if FELUCCA_JUNO
+    if (smk_pad_jr)
+        jr_pad_leds();                                  /* Jr-106: the switches / patches in their sections' colours */
+#endif
 }
 #endif
 
@@ -1431,6 +1438,13 @@ static int page_tap(uint32_t b)
     }
     for (f = FAM_HOME + 1u; f < FAM_COUNT; f++)        /* (GLO SEQ SAVE ..: HOME is ui_input's, home_tap) */
         if (FAM_BTN[f] == b && b != B_HOME) {
+#if FELUCCA_JUNO && (BOARD_SMK37 || defined(JR_HOST))
+            if (jr_track() && (f == FAM_ENV || f == FAM_LFO || f == FAM_EDIT)) {   /* Jr-106: the envelope, the LFO and */
+                go_home();                              /* the sound are on its knobs, faders and pads */
+                ui_message("ON THE Jr-106 PANEL");
+                return 0;
+            }
+#endif
             open_family(f);
             return 0;
         }
@@ -1559,6 +1573,10 @@ static void smk_page_step(int32_t d)
 }
 #endif
 
+#if FELUCCA_JUNO
+#include "jr106.c"                                     /* Jr-106: the Juno's panel on the SMK-37 Pro */
+#endif
+
 static void ui_input(void)
 {
     uint32_t pressed = fm1_input_edges(0), notes = fm1_input_note_edges(), now = fm1_ticks(), id, b, k;
@@ -1575,8 +1593,13 @@ static void ui_input(void)
     int32_t smk_lr = ((pressed >> SMK_BTN_RIGHT) & 1u) && smk_btn_free(SMK_BTN_RIGHT) ? 1 :
                      ((pressed >> SMK_BTN_LEFT) & 1u) && smk_btn_free(SMK_BTN_LEFT) ? -1 : 0;
     if (pressed & 1u << SMK_BTN_FADER_BANK) {           /* SMK-37 Pro FADER BANK: what the four faders set */
+#if FELUCCA_JUNO
+        static const char *const FB[5] = {"ENV  A D S R", "A  LEVEL", "B  PAN", "C  REV", "D  DLY"};
+        smk_fbank = (uint8_t)((smk_fbank + 1u) % 5u);   /* Jr-106: the ENV bank first (main.c smk_faders) */
+#else
         static const char *const FB[4] = {"A  LEVEL", "B  PAN", "C  REV", "D  DLY"};
         smk_fbank = (uint8_t)((smk_fbank + 1u) % 4u);
+#endif
         smk_fbank_new = 1;
         ui_say("FADER BANK ", FB[smk_fbank]);
     }
@@ -1608,8 +1631,15 @@ static void ui_input(void)
         ui_message("KEPT");
     }
     home = btn_hold(&ui.home_t0, B_HOME, now, 1);
+#if JR106 && BOARD_SMK37
+    (void)jr_poll(&smk_kb, &home, &pressed, &smk_lr);   /* Jr-106: pads, knobs, KNOB BANK, PATCH, < > (jr106.c) */
+#endif
     rec = btn_hold(&ui.rec_t0, B_REC, now, 0);          /* (a tap; held, the REC layer: ui_layer.c) */
     save = btn_hold(&ui.save_t0, B_SAVE, now, !ui.menu && !ui.confirm);   /* held: UNDO (ui.c undo_swap) */
+#if JR106 && BOARD_SMK37
+    if (save == BT_TAP && jr_write_key())               /* Jr-106: BT is WRITE (the U group, jr106.c) */
+        save = BT_NONE;
+#endif
     layer_lock_input(pressed);                          /* (#83: a button closes a locked layer) */
     layer_arm(pressed, now);
     if (((pressed >> panel.btn[B_REC]) & 1u) && ui.ly == LAYER_REC)
@@ -1865,8 +1895,14 @@ static void ui_input(void)
      * pass runs, so one landing after the layer's read went to the page as well: KNOB 1..4 edited the layer's control
      * and the page under it (HOME's sound, motion recorded), PRESETS could load a sound. They stay for the next pass */
     kq |= lay;
-    if (!lay && (s = panel_enc(EN_PRESET)) != 0)
-        presets_turn(s);
+    if (!lay && (s = panel_enc(EN_PRESET)) != 0) {
+#if JR106
+        if (jr_track())                                 /* Jr-106: on a JUNO track PRESETS steps the Juno's */
+            jr_patch_step(s);                           /* patches only (never to another engine) */
+        else
+#endif
+            presets_turn(s);
+    }
     if (!lay && (s = panel_enc(EN_ALGO)) != 0)     /* ALGORITHM: the selected track, on every page */
         track_select((uint32_t)clamp((int32_t)song.sel + (s > 0 ? 1 : -1), 0, NTRK - 1));
     if ((s = glo ? sel : panel_enc(EN_SELECT)) != 0) {   /* SELECT knob = global tempo; */

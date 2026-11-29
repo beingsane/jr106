@@ -719,9 +719,15 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
                 v->env = 1 << 24;                       /* (the ADSR's release never ends it) */
                 env = 32767;
             }
+            m.envq15 = e->ownenv ? 0 : env;             /* (Jr-106: the VCF follows the ADSR with the VCA in GATE too) */
             if (e->amp)                                 /* the engine's own amplitude curve */
                 env = e->amp(t, v, env);
+#if !FELUCCA_JUNO
             m.envq15 = e->ownenv ? 0 : env;
+#else
+            if (t->engine != ENGI_JUNO)
+                m.envq15 = e->ownenv ? 0 : env;
+#endif
             m.amp1 = e->ownenv ? env : mulq15(env, v->vel * 258);
             if (p[P_LD_AMP])
                 m.amp1 = mulq15(m.amp1, 32767 - mulq15(p[P_LPOL] ? lfo : (lfo + 32768) >> 1, p[P_LD_AMP] * 258));
@@ -740,6 +746,10 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
         if (!env && !m.amp0 && v->stage == 2 && !e->sampled)
             continue;                                   /* held at a silent sustain (SUS 0): nothing to render */
         pitch = v->pitch_cur + tune + bend16 + ((lfo * p[P_LD_PIT] * 3) >> 15) + ((m.envq15 * p[P_ED_PIT] * 3) >> 15);
+#if FELUCCA_JUNO
+        if (t->engine == ENGI_JUNO && t->mw)            /* Jr-106: the MOD wheel is the bender lever pushed: vibrato */
+            pitch += (t->lfo_val * (int32_t)t->mw * 12) >> 22;   /* from the LFO, past its DELAY; full: +-0.75 st */
+#endif
         m.pitch16 = clamp(pitch, 0, 2047);
         m.inc = pitch_inc(m.pitch16);
         m.fine = v->fine + tune_fine + bend_fine;
@@ -748,6 +758,10 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
         m.cutoff = ((lfo * p[P_LD_FLT]) >> 7) + ((m.envq15 * p[P_ED_FLT]) >> 7);
         if (v->vel > 110)                               /* accent opens the filter with the env */
             m.cutoff += (m.envq15 * 24) >> 7;
+#if FELUCCA_JUNO
+        if (t->engine == ENGI_JUNO)                     /* Jr-106: as the 106, in slider steps (q8): ENV up to 2 x P_ED_FLT */
+            m.cutoff = ((m.envq15 * p[P_ED_FLT]) >> 6) + ((lfo * p[P_LD_FLT]) >> 9);   /* steps, the LFO up to P_LD_FLT / 2 */
+#endif
         m.shape = (64 << 8) + ((lfo * p[P_LD_SHP]) >> 7) + ((m.envq15 * p[P_ED_SHP]) >> 7);
         if (MOD(t).on)                                  /* the modulation matrix (mod.c) */
             mod_voice(t, v, &m, v->fine + tune_fine + bend_fine);

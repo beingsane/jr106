@@ -104,9 +104,21 @@ static void smk_faders(void)
         if (v == last[i])
             continue;
         last[i] = (uint8_t)v;
+#if FELUCCA_JUNO
+        if (smk_fbank == 0) {                             /* Jr-106: the ENV bank, the selected track's ADSR */
+            jr_fader(i, v);
+            continue;
+        }
+        {
+            uint32_t bk = smk_fbank - 1u;                 /* (the mixer banks: A LEVEL, B PAN, C REV, D DLY) */
+            pv = bk == 1 ? &trk[i].p[P_PAN] : bk == 2 ? &trk[i].p[P_REV] : bk == 3 ? &trk[i].p[P_DLY] : &trk[i].p[P_LEVEL];
+            *pv = (int16_t)(bk == 1 ? (int32_t)v - 64 : (int32_t)v);
+        }
+#else
         pv = smk_fbank == 1 ? &trk[i].p[P_PAN] : smk_fbank == 2 ? &trk[i].p[P_REV] :
              smk_fbank == 3 ? &trk[i].p[P_DLY] : &trk[i].p[P_LEVEL];
         *pv = (int16_t)(smk_fbank == 1 ? (int32_t)v - 64 : (int32_t)v);   /* (PAN -64..63) */
+#endif
         ui.force = 1;
     }
 }
@@ -164,7 +176,7 @@ static void fm1_fault(const fm1_crash_t *c)
     fm1_audio_stop();
     scr_wake_now();                                   /* (MENU > SCREEN OFF: the panel on first) */
     lcd_fill(0, 0, 240, 240, UI_CRASH_BG);            /* fixed, outside the palettes */
-    draw_text_line(0, 8, 240, &AF_M, "FELUCCA CRASH", UI_CRASH_INK, UI_CRASH_BG, 1);
+    draw_text_line(0, 8, 240, &AF_M, FELUCCA_JUNO ? "Jr-106 CRASH" : "FELUCCA CRASH", UI_CRASH_INK, UI_CRASH_BG, 1);
     hexs(b, c->vec);
     draw_text_line(10, 40, 220, &AF_M, b, UI_CRASH_INK, UI_CRASH_BG, 0);
     hexs(b, c->pc);
@@ -201,6 +213,10 @@ static void felucca_init(void)
         if (TRK_DEF[i][2])
             load_pat16(t, PATTERNS[TRK_DEF[i][2] - 1u].note, PATTERNS[TRK_DEF[i][2] - 1u].flags);
         pat_sig[i] = steps_sig(t);            /* a default pattern, not the user's */
+#if FELUCCA_JUNO
+        if (i)
+            t->p[P_MUTE] = 1;                 /* Jr-106: one instrument (track 1) */
+#endif
         pat_last[i] = TRK_DEF[i][2];
     }
     undo_depth--;
@@ -298,6 +314,9 @@ static void fm1_main(void)
         settings_save();
     }
     autosave_boot(boot_clean);                /* (1.2) the last session's music, under the splash */
+#if BOARD_SMK37 && FELUCCA_JUNO
+    jr_boot();                                /* Jr-106: track 1 JUNO, the others muted, the Jr-106 screen (jr106.c) */
+#endif
     for (ms = 0; ms < 400u; ms += 10u) {      /* the splash; the pot followed (MIDI IN plays under it) */
         fm1_delay_ms(10);
         master_poll();
