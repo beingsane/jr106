@@ -42,27 +42,23 @@ like the Juno's panel.
 
 ## Install
 
-You need an M-VAVE **SMK-37 Pro**, a USB cable and a computer.
+You need an M-VAVE **SMK-37 Pro**, a USB cable and a Mac or PC.
 
-1. **Update the keyboard to M-VAVE's stock firmware V016** with M-VAVE's own updater (**M-UPGRADE**), and keep that package:
-   it is your way back.
-2. Download `jr106-smk37-pro-vX.Y.fwsc` from [Releases](../../releases).
-3. Connect the keyboard by USB and install the package with Felucca's installer for the SMK-37
-   (see [SMK37.md](SMK37.md)):
+1. **Update the keyboard to M-VAVE's stock firmware V016** with M-VAVE's updater, **M-UPGRADE**, and keep the
+   V016 package (`SMK-37 Pro_016.fwsc`): it is your way back.
+2. **Download** `jr106-smk37-pro-vX.Y.fwsc` from [Releases](../../releases).
+3. **Install it with M-Flasher:** connect the keyboard by USB, open M-Flasher, back up the keyboard's flash first,
+   then choose the Jr-106 `.fwsc` file and write it.
+4. **Keep the USB cable connected** until the keyboard restarts. It starts on the Jr-106 screen, ready to play.
 
-   ```sh
-   pip3 install mido python-rtmidi
-   python3 tools/fm1_install.py jr106-smk37-pro-vX.Y.fwsc
-   ```
-
-   The installer checks that the package is for the connected model.
-4. Keep the USB cable connected until the keyboard restarts. It starts on the Jr-106 screen, ready to play.
-
-**Going back to the stock firmware:** install M-VAVE's V016 package for your model with M-VAVE's updater (M-UPGRADE). It
-works directly, because the installed package keeps the keyboard's model name.
+**Going back to the stock firmware:** open M-UPGRADE, choose the V016 package (*Change firmware*) and press
+*Start upgrade*. It works directly, because the Jr-106 package keeps the keyboard's model name.
 
 **Safety:** the first start clears the stock firmware's settings in the shared data area. The firmware never
 writes the keyboard's calibration, Bluetooth pairing or key areas (see [SMK37.md](SMK37.md#safety)).
+
+**Developers:** Felucca's command-line installer also works, from a clone of this repository:
+`python3 tools/fm1_install.py jr106-smk37-pro-vX.Y.fwsc` (it needs `pip3 install mido python-rtmidi`).
 
 ## Quick start
 
