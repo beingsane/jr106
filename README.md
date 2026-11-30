@@ -46,7 +46,7 @@ You need an M-VAVE **SMK-37 Pro**, a USB cable and a Mac or PC.
 
 1. **Update the keyboard to M-VAVE's stock firmware V016** with M-VAVE's updater, **M-UPGRADE**, and keep the
    V016 package (`SMK-37 Pro_016.fwsc`): it is your way back.
-2. **Download** `jr106-smk37-pro-vX.Y.fwsc` from [Releases](../../releases).
+2. **Download** the firmware: [**jr106-smk37-pro-v0.5.fwsc**](https://github.com/fabiolopesmusic/Jr-106/releases/download/v0.5/jr106-smk37-pro-v0.5.fwsc) (v0.5 beta; all versions in [Releases](../../releases)).
 3. **Install it with M-Flasher:** connect the keyboard by USB, open M-Flasher, back up the keyboard's flash first,
    then choose the Jr-106 `.fwsc` file and write it.
 4. **Keep the USB cable connected** until the keyboard restarts. It starts on the Jr-106 screen, ready to play.
