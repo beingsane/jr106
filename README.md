@@ -44,7 +44,7 @@ like the Juno's panel.
 
 You need an M-VAVE **SMK-37 Pro**, a USB cable and a computer.
 
-1. **Update the keyboard to M-VAVE's stock firmware V016** with M-VAVE's own updater, and keep that package:
+1. **Update the keyboard to M-VAVE's stock firmware V016** with M-VAVE's own updater (**M-UPGRADE**), and keep that package:
    it is your way back.
 2. Download `jr106-smk37-pro-vX.Y.fwsc` from [Releases](../../releases).
 3. Connect the keyboard by USB and install the package with Felucca's installer for the SMK-37
@@ -58,7 +58,7 @@ You need an M-VAVE **SMK-37 Pro**, a USB cable and a computer.
    The installer checks that the package is for the connected model.
 4. Keep the USB cable connected until the keyboard restarts. It starts on the Jr-106 screen, ready to play.
 
-**Going back to the stock firmware:** install M-VAVE's V016 package for your model with M-VAVE's updater. It
+**Going back to the stock firmware:** install M-VAVE's V016 package for your model with M-VAVE's updater (M-UPGRADE). It
 works directly, because the installed package keeps the keyboard's model name.
 
 **Safety:** the first start clears the stock firmware's settings in the shared data area. The firmware never
